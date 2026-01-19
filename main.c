@@ -161,6 +161,95 @@ void main8(void) {
     p = NULL;
 }
 
+struct Dipendente {
+    char * Nome;
+    int AnniServizio;
+    float Stipendio;
+};
+
+void ImpostaDipendente(struct Dipendente * d, char * nome, int anni, float stipendio) {
+    d->Nome = nome;
+    d->AnniServizio = anni;
+    d->Stipendio = stipendio;
+}
+
+struct Dipendente * AlmenoNAnni(struct Dipendente * from, int len, int anni, int * lenRet) {
+    struct Dipendente * tutti = (struct Dipendente * ) malloc(sizeof(struct Dipendente) * len);
+
+    int j=0;
+    for (int i = 0; i<len; i++) {
+        if (from[i].AnniServizio >= anni) {
+            tutti[j] = from[i];
+            j++;
+        }
+    }
+
+    tutti = realloc(tutti, sizeof(struct Dipendente) * j);
+    *lenRet = j;
+    return tutti;
+}
+
+void main9(void) {
+    struct Dipendente * dipendenti = (struct Dipendente * ) malloc(sizeof(struct Dipendente) * 3);
+    ImpostaDipendente(&dipendenti[0], "Carlo", 5, 100);
+    ImpostaDipendente(&dipendenti[1], "Chiara", 11, 100);
+    ImpostaDipendente(&dipendenti[2], "Alberto", 4, 100);
+
+    int lenOut;
+    struct Dipendente * almeno10 = AlmenoNAnni(dipendenti, 3, 10, &lenOut);
+
+    for (int i = 0; i<lenOut; i++){
+        printf("\nDipendente: %s - Salario: %f - Anni servizio: %d", almeno10->Nome, almeno10->Stipendio, almeno10->AnniServizio);
+    }
+
+    free(dipendenti);
+    dipendenti = NULL;
+}
+
+struct Libro {
+    char * Titolo;
+    int NumPag;
+};
+
+struct Libreria {
+    struct Libro ** libri;
+};
+
+void AggiungiLibro (struct Libro *** libri, int * len, char * titolo, int numPag) {
+    struct Libro ** libriTemp = realloc(*libri, sizeof(struct Libro * ) * (++(*len)) );
+
+    if (libriTemp == NULL)
+        exit(1);
+
+    libriTemp[*len-1] = (struct Libro * ) malloc(sizeof(struct Libro));
+
+    struct Libro * ultimo = *(libriTemp + *len -1);
+
+    ultimo->NumPag = numPag;
+    ultimo->Titolo = titolo;
+
+    *libri = libriTemp;
+}
+
+void main10(void) {
+    printf("\nLibreria vuota");
+    struct Libreria libreria;
+    int len = 0;
+    libreria.libri = malloc(sizeof(struct Libro * ) * len);
+
+    while (true) {
+        AggiungiLibro(&libreria.libri, &len, AskValidString("Titolo"), AskIntLimited("Num pag", 1, INT_MAX));
+
+        printf("\nLibreria: \n");
+        for (int i = 0; i<len; i++) {
+            printf("\nLibro %s - Pag: %d", libreria.libri[i]->Titolo, libreria.libri[i]->NumPag);
+        }
+        printf("\n");
+    }
+
+    free(libreria.libri);
+}
+
 int main(void) {
     printf("Inserisci numero esercizio\n");
     int es = AskIntLimited("Es: ", 1, 14);
@@ -246,7 +335,13 @@ int main(void) {
             break;
 
         case 9:
+            main9();
+            break;
+
         case 10:
+            main10();
+            break;
+
         case 11:
         case 12:
         case 13:
